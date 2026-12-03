@@ -1,0 +1,13 @@
+{
+  "app_id": "org.example.mobileqa.commentfixture",
+  "editor": "comment_editor",
+  "empty_editor_text": "Write a comment",
+  "row": "comment_row",
+  "body": "comment_body",
+  "post": "comment_post",
+  "post_label": "Post comment",
+  "edit": "comment_edit",
+  "edit_label": "Edit comment",
+  "save": "comment_save",
+  "save_label": "Save changes"
+}

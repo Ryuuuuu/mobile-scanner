@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "scope_id": "settings-demo",
+  "target": {
+    "platform": "android",
+    "app_id": "org.example.settingsdemo",
+    "build_ref": "demo-v1",
+    "locale": "ko-KR",
+    "role": "synthetic_member"
+  },
+  "fixture": {
+    "seed_ref": "settings-demo-v1",
+    "initial_flags": { "alerts_enabled": false },
+    "reset_ref": "restore-demo-baseline",
+    "required_reset_receipts": ["app_seed_version", "mock_server_seed_version", "consent_state"],
+    "synthetic_values": { "contact_email": "qa-marker-42@example.invalid" }
+  },
+  "menu": {
+    "entry_flow_ref": "home-to-settings",
+    "root_anchor_id": "settings_root",
+    "owner_anchor_ids": ["settings_subtree"],
+    "boundary_control_ids": ["support_external", "delete_account"],
+    "reversible_control_ids": ["alerts_enabled"],
+    "safe_action_classes": ["open_local_view", "dismiss_overlay", "scroll_container", "navigate_up"],
+    "unclassified_action": "record_unresolved"
+  },
+  "state": {
+    "branch_control_ids": ["alerts_enabled"],
+    "include_overlay": true,
+    "viewport_key": "visible_item_classes_and_end_marker"
+  },
+  "limits": {
+    "max_depth": 8,
+    "max_actions": 120,
+    "max_scrolls_per_container": 8,
+    "max_minutes": 20,
+    "max_model_turns": 12,
+    "max_model_cost_usd": 1
+  },
+  "checks": [
+    {
+      "id": "contact-default-mask",
+      "applies_to": { "screen_anchor_id": "profile_detail", "mode": "default" },
+      "evidence": "rendered_field",
+      "field_id": "contact_email",
+      "input_ref": "contact_email",
+      "require_input_receipt": "fixture_contact_accepted",
+      "expected_visible_value": "q***@example.invalid"
+    },
+    {
+      "id": "contact-absent-from-app-log",
+      "applies_to": { "screen_anchor_id": "profile_detail", "mode": "default" },
+      "evidence": "fixture_app_log_window",
+      "input_ref": "contact_email",
+      "require_input_receipt": "fixture_contact_accepted",
+      "positive_control_ref": "separate-known-marker-log",
+      "expected_marker_count": 0,
+      "lifecycle_ref": "demo-background-foreground",
+      "require_window_controls": ["route_start", "app_queue_drained", "collector_flushed", "route_end"],
+      "on_incomplete_window": "inconclusive"
+    }
+  ]
+}

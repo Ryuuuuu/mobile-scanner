@@ -1,0 +1,50 @@
+{
+  "kind": "AuditReport",
+  "schema_version": "1.0",
+  "run_id": "demo-run-01",
+  "manifest_sha256": "e403c4cb0b887b22b45adbb65b515793af0cef38d2a9eea3ee45c0cb52cb2675",
+  "head_epoch": 1,
+  "evaluator_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "rows": [
+    {
+      "route_id": "profile",
+      "checkpoint": "detail",
+      "rule_id": "contact-default-mask",
+      "attempt_id": "replay-002",
+      "verdict": "PASS",
+      "reason": "expected_mask",
+      "evidence": [
+        "c91f83fcc5736febb5bad660175e6b3d8d78195be1955e6e7feb80526b2da15e"
+      ]
+    },
+    {
+      "route_id": "profile",
+      "checkpoint": "detail",
+      "rule_id": "contact-absent-from-app-log",
+      "attempt_id": "replay-002",
+      "verdict": "INCONCLUSIVE",
+      "reason": "incomplete_log_window",
+      "evidence": [
+        "c2bed74d8a5b0a84df6a10f023c3c17a01d7d3cbdd3dba24e8c8662bacd941c1"
+      ]
+    },
+    {
+      "route_id": "profile-shortcut",
+      "checkpoint": "detail",
+      "rule_id": "contact-default-mask",
+      "attempt_id": null,
+      "verdict": "NOT_RUN",
+      "reason": "unverified_route",
+      "evidence": []
+    },
+    {
+      "route_id": "profile-shortcut",
+      "checkpoint": "detail",
+      "rule_id": "contact-absent-from-app-log",
+      "attempt_id": null,
+      "verdict": "NOT_RUN",
+      "reason": "unverified_route",
+      "evidence": []
+    }
+  ]
+}

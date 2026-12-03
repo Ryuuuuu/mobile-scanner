@@ -1,0 +1,18 @@
+{
+  "kind": "RuleEvidence",
+  "schema_version": "1.0",
+  "run_id": "demo-run-01",
+  "binding": {
+    "route_id": "profile",
+    "attempt_id": "replay-002",
+    "checkpoint": "detail",
+    "input_ref": "contact_email",
+    "rule_id": "contact-default-mask"
+  },
+  "sample": {
+    "channel": "rendered_field",
+    "field_id": "contact_email",
+    "input_accepted": true,
+    "comparison": "EXPECTED_MASK"
+  }
+}

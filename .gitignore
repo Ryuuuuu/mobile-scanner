@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/runs/
+/.venv/
+/.env
+/.env.*
+!.env.example
+*.apk
+*.jks
+*.keystore

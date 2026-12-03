@@ -1,0 +1,44 @@
+{
+  "kind": "DiscoverySnapshot",
+  "schema_version": "1.0",
+  "run_id": "demo-run-01",
+  "scope_sha256": "9c06203f11508587e5172fb8fe77adc6c6bd14358a164fd1de77b6fe4ae3983e",
+  "context": {
+    "app_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "os_build": "demo-api-35",
+    "maestro_version": "demo-maestro-v1",
+    "consent_state": "granted"
+  },
+  "frontier": "PARTIAL",
+  "boundaries": [{
+    "state": {"anchor": "settings_root", "mode": "default", "flags": {"alerts_enabled": false}},
+    "selector_id": "support_external",
+    "reason": "external_support"
+  }],
+  "gaps": [{"gap_id": "settings-list-tail", "reason": "unknown_tail"}],
+  "routes": [
+    {
+      "route_id": "profile",
+      "steps": [
+        {
+          "checkpoint": "detail",
+          "from": {"anchor": "settings_root", "mode": "default", "flags": {"alerts_enabled": false}},
+          "action": {"op": "open_view", "selector_id": "open_profile"},
+          "to": {"anchor": "profile_detail", "mode": "default", "flags": {"alerts_enabled": false}}
+        }
+      ]
+    },
+    {
+      "route_id": "profile-shortcut",
+      "steps": [
+        {
+          "checkpoint": "detail",
+          "from": {"anchor": "settings_root", "mode": "default", "flags": {"alerts_enabled": false}},
+          "action": {"op": "open_view", "selector_id": "profile_shortcut"},
+          "to": {"anchor": "profile_detail", "mode": "default", "flags": {"alerts_enabled": false}}
+        }
+      ]
+    }
+  ]
+}

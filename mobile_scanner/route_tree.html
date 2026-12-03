@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동선 트리 · {{APP}}</title>
+<style>
+:root{color-scheme:light dark;font-family:Inter,"Malgun Gothic",sans-serif;--line:#8c98a680;--sub:light-dark(#566373,#b8c3cf);--accent:light-dark(#126259,#8bdcc8)}
+body{margin:0;background:Canvas;color:CanvasText}main{max-width:82ch;margin:auto;padding:clamp(1rem,4vw,3rem)}
+h1{margin:.4rem 0;font-size:clamp(1.7rem,5vw,2.5rem)}header{margin-bottom:1.5rem}header p,.meta,.count,.status{color:var(--sub)}
+header p{overflow-wrap:anywhere}nav{display:flex;gap:.6rem;margin:1rem 0}button{font:inherit;background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:.4rem;padding:.4rem .8rem}
+ul{list-style:none;margin:.3rem 0 .6rem;padding-left:clamp(.65rem,2vw,1.5rem);border-left:1px solid var(--line)}
+li{position:relative;padding:.35rem 0 .35rem .65rem;overflow-wrap:anywhere;scroll-margin-top:1rem}
+li::before{content:"";position:absolute;border-top:1px solid var(--line);width:clamp(.65rem,2vw,1.5rem);left:calc(-1 * clamp(.65rem,2vw,1.5rem));top:1.1rem}
+summary{cursor:pointer}strong{font-size:1rem}summary::marker,a{color:var(--accent)}.meta,.count,.status{font-size:.82rem}
+.meta{margin:.25rem 0 .1rem}.meta a{margin-inline-start:.4rem}.count,.status{margin-inline-start:.4rem}
+.MATCHED{color:var(--accent)}.DIVERGED{color:light-dark(#93360d,#ffb691)}li:target>details>summary,li:target>.leaf{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:480px){main{padding:.85rem}.status,.count{display:inline-block}summary,button{min-height:2rem}}
+</style>
+<main id="root"><header><h1>동선 트리</h1><p>{{APP}} · 관찰 경로 {{COUNT}}개</p>
+{{COMMENTS}}<nav aria-label="가지 표시"><button id="expand" type="button">모두 펼치기</button><button id="collapse" type="button">모두 접기</button></nav></header>
+<strong>시작 화면</strong><div class="meta">{{ROOT}}</div><ul>{{TREE}}</ul>{{FOOTER}}</main>
+<script>
+for(const [id,open] of [["expand",true],["collapse",false]]){
+ document.getElementById(id).addEventListener("click",()=>document.querySelectorAll("details").forEach(node=>{node.open=open}))
+}
+function reveal(){
+ const node=document.getElementById(location.hash.slice(1))
+ if(!node)return
+ for(let p=node.parentElement;p;p=p.parentElement){if(p.tagName==="DETAILS")p.open=true}
+ node.scrollIntoView({block:"center"})
+}
+window.addEventListener("hashchange",reveal)
+document.addEventListener("click",event=>{if(event.target.closest('a[href^="#"]'))requestAnimationFrame(reveal)})
+if(location.hash)reveal()
+</script></html>

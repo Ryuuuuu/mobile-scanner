@@ -1,0 +1,53 @@
+{
+  "kind": "ReplayManifest",
+  "schema_version": "1.0",
+  "run_id": "demo-run-01",
+  "discovery_sha256": "b06de74e8169e55ac8d1064d205b11ed67de4d93356fe67c047320b963e9dbed",
+  "results": [
+    {
+      "route_id": "profile",
+      "status": "VERIFIED",
+      "attempt_id": "replay-002",
+      "reset": {
+        "attempt_id": "replay-002",
+        "observed_context": {
+          "app_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fixture_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "os_build": "demo-api-35",
+          "maestro_version": "demo-maestro-v1",
+          "consent_state": "granted"
+        },
+        "app_seed_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "mock_seed_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "seen": [
+        {
+          "checkpoint": "detail",
+          "from": {
+            "anchor": "settings_root",
+            "mode": "default",
+            "flags": {
+              "alerts_enabled": false
+            }
+          },
+          "to": {
+            "anchor": "profile_detail",
+            "mode": "default",
+            "flags": {
+              "alerts_enabled": false
+            }
+          }
+        }
+      ],
+      "evidence": [
+        "c91f83fcc5736febb5bad660175e6b3d8d78195be1955e6e7feb80526b2da15e",
+        "c2bed74d8a5b0a84df6a10f023c3c17a01d7d3cbdd3dba24e8c8662bacd941c1"
+      ]
+    },
+    {
+      "route_id": "profile-shortcut",
+      "status": "UNVERIFIED",
+      "reason": "budget_exhausted"
+    }
+  ]
+}

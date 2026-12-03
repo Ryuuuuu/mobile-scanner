@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mobile QA pipeline v1",
+  "oneOf": [
+    {"$ref": "#/$defs/DiscoverySnapshot"},
+    {"$ref": "#/$defs/ReplayManifest"},
+    {"$ref": "#/$defs/RuleEvidence"},
+    {"$ref": "#/$defs/AuditReport"}
+  ],
+  "$defs": {
+    "string": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "context": {
+      "type": "object",
+      "properties": {
+        "app_sha256": {"$ref": "#/$defs/digest"},
+        "fixture_sha256": {"$ref": "#/$defs/digest"},
+        "os_build": {"$ref": "#/$defs/string"},
+        "maestro_version": {"$ref": "#/$defs/string"},
+        "consent_state": {"$ref": "#/$defs/string"}
+      },
+      "required": ["app_sha256", "fixture_sha256", "os_build", "maestro_version", "consent_state"],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "anchor": {"$ref": "#/$defs/string"},
+        "mode": {"$ref": "#/$defs/string"},
+        "flags": {"type": "object", "additionalProperties": {"type": "boolean"}}
+      },
+      "required": ["anchor", "mode", "flags"],
+      "additionalProperties": false
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"op": {"const": "open_view"}, "selector_id": {"$ref": "#/$defs/string"}},
+          "required": ["op", "selector_id"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"op": {"const": "set_toggle"}, "selector_id": {"$ref": "#/$defs/string"}, "value": {"type": "boolean"}},
+          "required": ["op", "selector_id", "value"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"op": {"const": "navigate_up"}},
+          "required": ["op"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"op": {"const": "dismiss_overlay"}},
+          "required": ["op"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"op": {"const": "scroll"}, "selector_id": {"$ref": "#/$defs/string"}, "direction": {"enum": ["up", "down"]}},
+          "required": ["op", "selector_id", "direction"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "checkpoint": {"$ref": "#/$defs/string"},
+        "from": {"$ref": "#/$defs/state"},
+        "action": {"$ref": "#/$defs/action"},
+        "to": {"$ref": "#/$defs/state"}
+      },
+      "required": ["checkpoint", "from", "action", "to"],
+      "additionalProperties": false
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "route_id": {"$ref": "#/$defs/string"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}, "minItems": 1}
+      },
+      "required": ["route_id", "steps"],
+      "additionalProperties": false
+    },
+    "gap": {
+      "type": "object",
+      "properties": {"gap_id": {"$ref": "#/$defs/string"}, "reason": {"$ref": "#/$defs/string"}},
+      "required": ["gap_id", "reason"],
+      "additionalProperties": false
+    },
+    "DiscoverySnapshot": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "DiscoverySnapshot"},
+        "schema_version": {"const": "1.0"},
+        "run_id": {"$ref": "#/$defs/string"},
+        "scope_sha256": {"$ref": "#/$defs/digest"},
+        "context": {"$ref": "#/$defs/context"},
+        "frontier": {"enum": ["CLOSED", "PARTIAL"]},
+        "boundaries": {"type": "array", "items": {"$ref": "#/$defs/boundary"}},
+        "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+        "routes": {"type": "array", "items": {"$ref": "#/$defs/route"}}
+      },
+      "required": ["kind", "schema_version", "run_id", "scope_sha256", "context", "frontier", "boundaries", "gaps", "routes"],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "type": "object",
+      "properties": {
+        "state": {"$ref": "#/$defs/state"},
+        "selector_id": {"$ref": "#/$defs/string"},
+        "reason": {"$ref": "#/$defs/string"}
+      },
+      "required": ["state", "selector_id", "reason"],
+      "additionalProperties": false
+    },
+    "reset": {
+      "type": "object",
+      "properties": {
+        "attempt_id": {"$ref": "#/$defs/string"},
+        "observed_context": {"$ref": "#/$defs/context"},
+        "app_seed_sha256": {"$ref": "#/$defs/digest"},
+        "mock_seed_sha256": {"$ref": "#/$defs/digest"}
+      },
+      "required": ["attempt_id", "observed_context", "app_seed_sha256", "mock_seed_sha256"],
+      "additionalProperties": false
+    },
+    "seen": {
+      "type": "object",
+      "properties": {"checkpoint": {"$ref": "#/$defs/string"}, "from": {"$ref": "#/$defs/state"}, "to": {"$ref": "#/$defs/state"}},
+      "required": ["checkpoint", "from", "to"],
+      "additionalProperties": false
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "route_id": {"$ref": "#/$defs/string"},
+            "status": {"const": "VERIFIED"},
+            "attempt_id": {"$ref": "#/$defs/string"},
+            "reset": {"$ref": "#/$defs/reset"},
+            "seen": {"type": "array", "items": {"$ref": "#/$defs/seen"}, "minItems": 1},
+            "evidence": {"type": "array", "items": {"$ref": "#/$defs/digest"}}
+          },
+          "required": ["route_id", "status", "attempt_id", "reset", "seen", "evidence"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route_id": {"$ref": "#/$defs/string"},
+            "status": {"const": "DIVERGED"},
+            "attempt_id": {"$ref": "#/$defs/string"},
+            "checkpoint": {"$ref": "#/$defs/string"},
+            "reason": {"$ref": "#/$defs/string"}
+          },
+          "required": ["route_id", "status", "attempt_id", "checkpoint", "reason"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route_id": {"$ref": "#/$defs/string"},
+            "status": {"const": "INVALID_PRECONDITION"},
+            "attempt_id": {"$ref": "#/$defs/string"},
+            "reason": {"$ref": "#/$defs/string"}
+          },
+          "required": ["route_id", "status", "attempt_id", "reason"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "route_id": {"$ref": "#/$defs/string"}, "status": {"const": "UNVERIFIED"},
+            "reason": {"$ref": "#/$defs/string"}, "attempt_id": {"$ref": "#/$defs/string"}
+          },
+          "required": ["route_id", "status", "reason"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ReplayManifest": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "ReplayManifest"},
+        "schema_version": {"const": "1.0"},
+        "run_id": {"$ref": "#/$defs/string"},
+        "discovery_sha256": {"$ref": "#/$defs/digest"},
+        "results": {"type": "array", "items": {"$ref": "#/$defs/result"}}
+      },
+      "required": ["kind", "schema_version", "run_id", "discovery_sha256", "results"],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "route_id": {"$ref": "#/$defs/string"},
+        "attempt_id": {"$ref": "#/$defs/string"},
+        "checkpoint": {"$ref": "#/$defs/string"},
+        "rule_id": {"$ref": "#/$defs/string"},
+        "input_ref": {"$ref": "#/$defs/string"}
+      },
+      "required": ["route_id", "attempt_id", "checkpoint", "rule_id", "input_ref"],
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "channel": {"const": "rendered_field"},
+        "field_id": {"$ref": "#/$defs/string"},
+        "input_accepted": {"type": "boolean"},
+        "comparison": {"enum": ["EXPECTED_MASK", "FULL_VALUE", "OTHER_READABLE", "UNREADABLE"]}
+      },
+      "required": ["channel", "field_id", "input_accepted", "comparison"],
+      "additionalProperties": false
+    },
+    "log": {
+      "type": "object",
+      "properties": {
+        "channel": {"const": "fixture_app_log_window"},
+        "input_accepted": {"type": "boolean"},
+        "positive_control_ok": {"type": "boolean"},
+        "stream_intact": {"type": "boolean"},
+        "marker_count": {"type": "integer", "minimum": 0},
+        "controls": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["route_start", "app_queue_drained", "collector_flushed", "route_end"]}
+        }
+      },
+      "required": ["channel", "input_accepted", "positive_control_ok", "stream_intact", "marker_count", "controls"],
+      "additionalProperties": false
+    },
+    "RuleEvidence": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "RuleEvidence"},
+        "schema_version": {"const": "1.0"},
+        "run_id": {"$ref": "#/$defs/string"},
+        "binding": {"$ref": "#/$defs/binding"},
+        "sample": {"oneOf": [{"$ref": "#/$defs/frame"},{"$ref": "#/$defs/log"}]}
+      },
+      "required": ["kind", "schema_version", "run_id", "binding", "sample"],
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "route_id": {"$ref": "#/$defs/string"},
+        "checkpoint": {"$ref": "#/$defs/string"},
+        "rule_id": {"$ref": "#/$defs/string"},
+        "attempt_id": {"oneOf": [{"$ref": "#/$defs/string"},{"type": "null"}]},
+        "verdict": {"enum": ["PASS", "FAIL", "INCONCLUSIVE", "NOT_RUN", "N/A"]},
+        "reason": {"$ref": "#/$defs/string"},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/digest"}}
+      },
+      "required": ["route_id", "checkpoint", "rule_id", "attempt_id", "verdict", "reason", "evidence"],
+      "additionalProperties": false
+    },
+    "AuditReport": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "AuditReport"},
+        "schema_version": {"const": "1.0"},
+        "run_id": {"$ref": "#/$defs/string"},
+        "manifest_sha256": {"$ref": "#/$defs/digest"},
+        "head_epoch": {"type": "integer", "minimum": 1},
+        "evaluator_sha256": {"$ref": "#/$defs/digest"},
+        "rows": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+      },
+      "required": ["kind", "schema_version", "run_id", "manifest_sha256", "head_epoch", "evaluator_sha256", "rows"],
+      "additionalProperties": false
+    }
+  }
+}
