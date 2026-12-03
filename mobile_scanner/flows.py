@@ -206,7 +206,9 @@ class Flow:
                         {"assertNotVisible": {"text": "(?is).*?(?:" + EXCLUDED.pattern + ").*"}}
                     )
                 if self.reader_controls and action.get("role") == "comments":
-                    canvas, title = self.reader_controls
+                    canvas = self.reader_controls
+                    unique = {"assertNotVisible": {**selector, "index": 1}}
+                    tap = {**selector, "retryTapIfNoChange": False, "waitToSettleTimeoutMs": 100}
                     reveal = {
                         "runFlow": {
                             "when": {"notVisible": selector},
@@ -220,24 +222,25 @@ class Flow:
                                         "waitToSettleTimeoutMs": 100,
                                     }
                                 },
-                                {"assertVisible": title},
                             ],
                         }
                     }
-                    self.commands.append(reveal)
+                    # The preceding reader checkpoint already checked the chapter title.
+                    # Put uniqueness checks before revealing the auto-hiding toolbar.
+                    self.commands.extend([unique, reveal])
                     reader_retry = {
                         "runFlow": {
                             "when": {"visible": canvas},
                             "commands": [
+                                unique,
                                 reveal,
-                                {"assertVisible": title},
-                                {"assertNotVisible": {**selector, "index": 1}},
-                                {"tapOn": {**selector, "retryTapIfNoChange": False}},
+                                {"tapOn": tap},
                             ],
                         }
                     }
-                    cmd = {"tapOn": {**selector, "optional": True, "retryTapIfNoChange": False}}
-                self.commands.append({"assertNotVisible": {**selector, "index": 1}})
+                    cmd = {"tapOn": {**tap, "optional": True}}
+                else:
+                    self.commands.append({"assertNotVisible": {**selector, "index": 1}})
             self.commands.append(cmd)
         delta = self.evidence.get("transitions", {}).get(
             binding_key([source["anchor"], dest["anchor"]], action), []
@@ -273,7 +276,7 @@ class Flow:
                     raise ValueError("INVALID_READER_PROOF")
                 self.commands.append({"assertVisible": canvas})
                 if proof.get("can_reveal", proof["revealed"]):
-                    self.reader_controls = (canvas, title)
+                    self.reader_controls = canvas
                     self.commands.append(
                         {
                             "runFlow": {
@@ -750,7 +753,7 @@ def verify_flow(folder, serial, route_ids, reset_provider=None):
             "status": status,
             "attempt_id": attempt,
             "device": short_id(serial),
-            "maestro_version": version,
+            "maestro_version": index["context"]["maestro_version"],
             "checked_at_utc": datetime.now(timezone.utc).isoformat(),
             "reason": reason,
         }

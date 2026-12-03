@@ -6,6 +6,8 @@
 
 Python 3.10 이상, PATH에 있는 Android SDK의 `adb`, 로컬 Maestro CLI가 필요하다. `MAESTRO_BIN`으로 Maestro 실행 파일을 지정할 수 있다. 실기기 검증에 사용한 버전은 2.13.0이다. 연결된 기기가 여러 대면 `--serial`을 지정한다. [Maestro MCP 공식 문서](https://docs.maestro.dev/get-started/maestro-mcp)
 
+실기기의 앱 상태, 화면 레이블, 재생 YAML과 결과 보고서는 로컬 `runs/`에 저장한다. 이 디렉터리는 Git 추적에서 제외한다.
+
 ```powershell
 $targetPackage = Read-Host "설치된 Android 앱 패키지명"
 python -m mobile_scanner discover --app $targetPackage --out runs/my-run

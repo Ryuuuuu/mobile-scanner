@@ -9,7 +9,7 @@ from unittest.mock import patch
 from mobile_scanner.discovery import Discovery
 from mobile_scanner.engine import sha
 from mobile_scanner.flow_evidence import binding_key
-from mobile_scanner.flows import Flow, normal, publish
+from mobile_scanner.flows import Flow, normal, publish, verify_flow
 from test_branches import Museum
 
 
@@ -54,6 +54,18 @@ class FlowTests(unittest.TestCase):
                     self.assertEqual(r["checkpoints"][-1]["last_command"], len(commands))
                     self.assertEqual(r["maestro_test"], "NOT_RUN")
             row = index["routes"][0]
+            with (
+                patch("mobile_scanner.flows.checked_driver", return_value="maestro"),
+                patch("mobile_scanner.flows.subprocess.run") as invocation,
+            ):
+                invocation.return_value.returncode = 0
+                verify_flow(p, "fixture-phone", [row["route_id"]])
+                result = json.loads((p / "maestro-verification.json").read_text())["results"][
+                    row["route_id"]
+                ]
+                self.assertEqual(
+                    (result["status"], result["maestro_version"]), ("CLI_PASSED", "mock-maestro")
+                )
             (p / "maestro-flows" / row["file"]).write_text("changed", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "FLOW_FILE_CHANGED"):
                 publish(p)
