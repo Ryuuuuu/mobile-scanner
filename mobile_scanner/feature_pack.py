@@ -51,7 +51,14 @@ def report(entries, observations=(), cases=()):
     lines.extend(["", "## 댓글 기능 관찰", "", "| 기능 | 확인한 지점 | 증적 |", "| --- | --- | --- |"])
     for key, name in NAMES.items():
         obs = next((o for o in observations if o["capability"] == key), None)
-        if obs:
+        if cases and key in ("comment.create", "comment.edit"):
+            case = cases[-1]["case_id"]
+            label = "등록 본문" if key == "comment.create" else "수정 본문"
+            lines.append(
+                f"| {name} | 재실행 후 {label} 확인 · CLI_PASSED | "
+                f"[작성·수정 YAML](comment-cases/{case}/create-edit.yaml) |"
+            )
+        elif obs:
             lines.append(
                 f"| {name} | {obs['stage']} · {obs['maestro_test']} | [화면 표시 확인 YAML](maestro-flows/{obs['file']}) |"
             )

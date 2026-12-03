@@ -98,8 +98,8 @@ def item_binding(node, action):
                     r"^\s*"
                     + re.escape(prefix[0].strip())
                     + r"\s+"
-                    + re.escape(title)
-                    + r"(?:\s*,[^\n]*|\s+(?:읽음|마지막\s+읽음|별점|평점|업데이트|read|rating|updated)\b[^\n]*)?\s*$"
+                    + r"\s+".join(re.escape(word) for word in title.split())
+                    + r"(?:\s*,[^\n]*|\s+(?:읽음|마지막\s+읽음|별점|평점|업데이트|read|rating|updated)(?=[\s,|]|$)[^\n]*)?\s*$"
                 )
                 if re.fullmatch(pattern, label):
                     return title, pattern

@@ -662,14 +662,7 @@ def check_syntax(folder):
     return result
 
 
-def verify_flow(folder, serial, route_ids, reset_provider=None):
-    index = publish(folder)
-    by_id = {r["route_id"]: r for r in index["routes"]}
-    by_id.update({r["capability"]: r for r in index.get("observations", [])})
-    if not route_ids or any(i not in by_id for i in route_ids):
-        raise ValueError("UNKNOWN_ROUTE")
-    scope = read(folder / "scope.json")
-
+def checked_driver(scope, context, serial):
     class Target:
         app = scope["app_id"]
 
@@ -682,8 +675,19 @@ def verify_flow(folder, serial, route_ids, reset_provider=None):
     version = (
         subprocess.check_output([driver, "--version"], text=True, timeout=30).strip().splitlines()[-1]
     )
-    if version != index["context"]["maestro_version"]:
+    if version != context["maestro_version"]:
         raise ValueError("MAESTRO_VERSION_CHANGED")
+    return driver
+
+
+def verify_flow(folder, serial, route_ids, reset_provider=None):
+    index = publish(folder)
+    by_id = {r["route_id"]: r for r in index["routes"]}
+    by_id.update({r["capability"]: r for r in index.get("observations", [])})
+    if not route_ids or any(i not in by_id for i in route_ids):
+        raise ValueError("UNKNOWN_ROUTE")
+    scope = read(folder / "scope.json")
+    driver = checked_driver(scope, index["context"], serial)
     path = folder / "maestro-verification.json"
     log = read(path) if path.exists() else {}
     if log.get("discovery_sha256") != index["discovery_sha256"]:

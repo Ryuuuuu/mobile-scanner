@@ -10,8 +10,7 @@ from .action_policy import excluded
 from .android import short_id
 from .engine import read, sha, write
 from .flow_evidence import exact, resource
-from .flows import publish
-from .maestro import executable
+from .flows import checked_driver, publish
 
 
 def commands(spec, marker):
@@ -85,6 +84,7 @@ def exercise(folder, serial, config, case_id):
     spec = read(config)
     if spec["app_id"] != index["app_id"]:
         raise ValueError("QA_CASE_APP_MISMATCH")
+    driver = checked_driver(read(folder / "scope.json"), index["context"], serial)
     entry = next(
         (
             r
@@ -131,7 +131,7 @@ def exercise(folder, serial, config, case_id):
         try:
             proc = subprocess.run(
                 [
-                    executable(),
+                    driver,
                     "--udid",
                     serial,
                     "test",
