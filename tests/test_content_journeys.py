@@ -1,3 +1,4 @@
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,7 @@ from mobile_scanner.sections import text_key
 from mobile_scanner.comments import affordances
 from mobile_scanner.action_policy import excluded, forbidden_control
 from mobile_scanner.comment_case import commands
-from mobile_scanner.ui import Screen
+from mobile_scanner.ui import Screen, item_binding
 from test_branches import Museum
 from test_navigation import row
 
@@ -22,6 +23,26 @@ def screen(activity, children):
 
 
 class ContentJourneyTests(unittest.TestCase):
+    def test_korean_chapter_selector_tracks_changing_metadata(self):
+        title = "2부 23화"
+        meta = "회차명 2부 23화 읽음 마지막 읽음 별점 9.9"
+        listing = screen(
+            "Library",
+            [
+                {
+                    "rid": "list",
+                    "scroll": True,
+                    "b": "[0,90][500,950]",
+                    "c": [row(meta, 120, cls="Button", c=[row(title, 125, "title", clickable=False)])],
+                }
+            ],
+        )
+        action, node = next((a, ns[0]) for a, ns in listing.items.values() if a.get("role") == "section")
+        pattern = item_binding(node, action)[1]
+        for label in (meta, "회차명 2부 23화 별점 9.8", "회차명 2부 23화"):
+            self.assertIsNotNone(re.fullmatch(pattern, label, re.ASCII))
+        self.assertIsNone(re.fullmatch(pattern, "회차명 2부 23화 외전 별점 9.8", re.ASCII))
+
     def test_exclusions_on_labels_identifiers_wrappers_and_confirmation(self):
         for ident in (
             "clearHistory",

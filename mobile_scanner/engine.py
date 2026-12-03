@@ -284,7 +284,12 @@ class Navigator:
             deadline = time.monotonic() + 5
             while not comment_screen(end) and time.monotonic() < deadline:
                 time.sleep(0.2)
-                end = self.d.observe()
+                try:
+                    end = self.d.observe()
+                except ValueError as exc:
+                    # Window focus can briefly vanish while Android attaches the list.
+                    if str(exc) not in ("OUTSIDE_APP", "NO_APP_TREE"):
+                        raise
             if not comment_screen(end) and a.get("role") == "comments" and saved and reader_canvas(end):
                 # An auto-hiding toolbar can disappear between observation and the tap.
                 # Retry once only on the same positively identified chapter.
@@ -292,7 +297,7 @@ class Navigator:
                 if end.key == fresh.key and end.resolve(a):
                     self.action_requests += 1
                     self.d.perform_on(end, a)
-                    end = self.d.settled()
+                    end = self.d.settled(timeout=8)
             if not comment_screen(end):
                 raise ValueError("COMMENT_LIST_UNCONFIRMED")
         capture(self.flow_evidence, fresh, a, end)
