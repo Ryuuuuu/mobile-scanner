@@ -8,8 +8,9 @@ EXCLUDED = re.compile(
     r"삭제|지우(?:기|개|세요|시겠|겠습)|지웁|지울(?:까|래)|지워(?:요|질|짐)|"
     r"비우(?:기|세요|시겠|겠습)|비웁|비울(?:까|래)|탈퇴|로그\s*아웃|로그오프|"
     r"(?:데이터|기록|계정|캐시|저장소|설정|목록)\s*(?:초기화|제거|정리)|"
-    r"초기화|연결\s*해제|계정\s*(?:해지|닫기|폐쇄|비활성화)|영구\s*제거|"
-    r"\b(?:delet(?:e|ion|ing)|remov(?:e|al)|erase|wipe|trash|discard|purge|reset|unlink|"
+    r"초기화|휴지통으로|휴지통\s*비우|지움|목록에서\s*제거|앱\s*제거|연결\s*해제|"
+    r"계정\s*(?:해지|닫기|폐쇄|비활성화)|영구\s*제거|"
+    r"\b(?:delet(?:e|ion|ing)|remov(?:e|al)|erase|wipe|trash|discard|purge|reset|unlink|uninstall|"
     r"logout|logoff|(?:log|sign)\s*(?:out|off)|withdraw(?:al)?|deactivat(?:e|ion))\b|"
     r"\b(?:clear|empty)\s+(?:all|history|cache|data|storage|list|trash|records|downloads)\b|"
     r"\b(?:close|terminate|leave)\s+(?:(?:my|the|your)\s+)?(?:account|membership)\b",

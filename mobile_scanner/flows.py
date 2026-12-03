@@ -208,7 +208,14 @@ class Flow:
                 if self.reader_controls and action.get("role") == "comments":
                     canvas = self.reader_controls
                     unique = {"assertNotVisible": {**selector, "index": 1}}
-                    tap = {**selector, "retryTapIfNoChange": False, "waitToSettleTimeoutMs": 100}
+                    # Resolve the center within the live element. Maestro can dispatch
+                    # this immediately, before an auto-hiding control disappears.
+                    tap = {
+                        **selector,
+                        "point": "50%,50%",
+                        "retryTapIfNoChange": False,
+                        "waitToSettleTimeoutMs": 100,
+                    }
                     reveal = {
                         "runFlow": {
                             "when": {"notVisible": selector},
@@ -218,6 +225,7 @@ class Flow:
                                 {
                                     "tapOn": {
                                         **canvas,
+                                        "point": "50%,50%",
                                         "retryTapIfNoChange": False,
                                         "waitToSettleTimeoutMs": 100,
                                     }
@@ -286,6 +294,7 @@ class Flow:
                                     {
                                         "tapOn": {
                                             **canvas,
+                                            "point": "50%,50%",
                                             "retryTapIfNoChange": False,
                                             "waitToSettleTimeoutMs": 100,
                                         }
